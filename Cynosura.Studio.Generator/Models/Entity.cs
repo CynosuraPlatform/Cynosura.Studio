@@ -113,11 +113,34 @@ namespace Cynosura.Studio.Generator.Models
         }
 
         [JsonIgnore]
+        public IList<Field> SystemEntityFields
+        {
+            get
+            {
+                return AllSystemFields.Where(f => f.EntityId != null)
+                    .ToList();
+            }
+        }
+
+        [JsonIgnore]
         public IList<Entity> DependentEntities
         {
             get
             {
                 return EntityFields.Select(f => f.Entity!)
+                    .Where(e => e.Id != Id)
+                    .Distinct()
+                    .ToList();
+            }
+        }
+
+        [JsonIgnore]
+        public IList<Entity> DependentEntitiesWithSystem
+        {
+            get
+            {
+                return EntityFields.Concat(SystemEntityFields)
+                    .Select(f => f.Entity!)
                     .Where(e => e.Id != Id)
                     .Distinct()
                     .ToList();
